@@ -1,4 +1,4 @@
-#include "MainForm.h"
+#include "./MainForm.h"
 
 #include <QtCore/QString>
 #include <QtWidgets/QMessageBox>
@@ -8,9 +8,9 @@
 #include <QFile>
 #include <QTextStream>
 
-#include "Word.h"
-#include "ThesaurusDao.h"
-#include "DataStore.h"
+#include "./dbal/Word.h"
+#include "./dbal/ThesaurusDao.h"
+#include "./dbal/DataStore.h"
 
 // thesaurus.sqlite and url.txt are next to the executable (CMakeLists.txt copies them there)
 static QString databaseFile() {

@@ -8,7 +8,7 @@
             DataStore.h and DataStore.cpp
          sql: base folder of SQL files -->
 
-    <folders target="." sql="sdm/sql"/>
+    <folders target="dbal" sql="sdm/sql"/>
 
     <!-- field-names-mode: the fields of models and the names of CRUD methods
             0 - as is: the column names (create + Task: createTask)
