@@ -9,8 +9,8 @@
 class Word {
 public:
 
-    CInteger W_ID; // t
-    CText W_WORD; // t
+    qint64 W_ID; // t
+    QString W_WORD; // t
 };
 
 #endif // !defined(_Word_)

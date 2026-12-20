@@ -37,11 +37,11 @@
          MySQL says INT, VARCHAR, DATETIME, UNSIGNED BIGINT, ...;
          SQLite says what the column is declared with: INTEGER, VARCHAR, ...
 
-         target: a value class of DataStore.h (Qt, the driver QSQLITE): CInteger (qint64),
-         CDouble, CText (QString), CBlob (QByteArray) for NOT NULL columns, CIntegerN, CDoubleN,
-         CTextN, CBlobN (Value and IsNull) for nullable ones; CVariant holds anything in a QVariant.
-         "CText${N}" is CTextN for a nullable column of a table and CText otherwise (the macro ${N}
-         below). Add your own classes to DataStore.h and use them here.
+         target: a NOT NULL column is the value itself: qint16, qint32, qint64, float, double, bool,
+         QString, QByteArray, QDate, QTime, QDateTime; a nullable one is a value class of DataStore.h
+         with Value and IsNull: CInt32N, CTextN, ...; CVariant holds anything in a QVariant.
+         "${nullable}|0:QString|1:CTextN" is CTextN for a nullable column of a table and QString
+         otherwise (the macro ${nullable} below). Add your own classes to DataStore.h and use them here.
 
          To see which names your database gives, empty the type-map: <type-map default=""/>
          and generate. The code then has the raw names of the driver instead of C++ classes.
@@ -49,65 +49,62 @@
 
     <type-map default="">
 
-        <type detected="INTEGER" target="CInteger${N}"/>
-        <type detected="INT" target="CInteger${N}"/>
-        <type detected="BIGINT" target="CInteger${N}"/>
-        <type detected="SMALLINT" target="CInteger${N}"/>
-        <type detected="TINYINT" target="CInteger${N}"/>
-        <type detected="MEDIUMINT" target="CInteger${N}"/>
-        <type detected="UNSIGNED BIG INT" target="CInteger${N}"/>
-        <type detected="INT2" target="CInteger${N}"/>
-        <type detected="INT8" target="CInteger${N}"/>
-        <type detected="STRING" target="CText${N}"/>
-        <type detected="VARYING CHARACTER" target="CText${N}"/>
-        <type detected="NATIVE CHARACTER" target="CText${N}"/>
-        <type detected="REAL" target="CDouble${N}"/>
-        <type detected="DOUBLE" target="CDouble${N}"/>
-        <type detected="FLOAT" target="CDouble${N}"/>
-        <type detected="NUMERIC" target="CDouble${N}"/>
-        <type detected="DECIMAL" target="CDouble${N}"/>
-        <type detected="TEXT" target="CText${N}"/>
-        <type detected="VARCHAR" target="CText${N}"/>
-        <type detected="CHAR" target="CText${N}"/>
-        <type detected="CHARACTER" target="CText${N}"/>
-        <type detected="NVARCHAR" target="CText${N}"/>
-        <type detected="NCHAR" target="CText${N}"/>
-        <type detected="CLOB" target="CText${N}"/>
-        <type detected="BLOB" target="CBlob${N}"/>
-        <type detected="DOUBLE PRECISION" target="CDouble${N}"/>
-        <type detected="MONEY" target="CDouble${N}"/>
-        <type detected="NTEXT" target="CText${N}"/>
-        <type detected="BINARY" target="CBlob${N}"/>
-        <type detected="VARBINARY" target="CBlob${N}"/>
-        <type detected="IMAGE" target="CBlob${N}"/>
-        <type detected="BIT" target="CInteger${N}"/>
+        <type detected="INTEGER" target="${nullable}|0:qint64|1:CInt64N"/>
+        <type detected="INT" target="${nullable}|0:qint64|1:CInt64N"/>
+        <type detected="BIGINT" target="${nullable}|0:qint64|1:CInt64N"/>
+        <type detected="SMALLINT" target="${nullable}|0:qint64|1:CInt64N"/>
+        <type detected="TINYINT" target="${nullable}|0:qint64|1:CInt64N"/>
+        <type detected="MEDIUMINT" target="${nullable}|0:qint64|1:CInt64N"/>
+        <type detected="UNSIGNED BIG INT" target="${nullable}|0:qint64|1:CInt64N"/>
+        <type detected="INT2" target="${nullable}|0:qint64|1:CInt64N"/>
+        <type detected="INT8" target="${nullable}|0:qint64|1:CInt64N"/>
+        <type detected="STRING" target="${nullable}|0:QString|1:CTextN"/>
+        <type detected="VARYING CHARACTER" target="${nullable}|0:QString|1:CTextN"/>
+        <type detected="NATIVE CHARACTER" target="${nullable}|0:QString|1:CTextN"/>
+        <type detected="REAL" target="${nullable}|0:double|1:CDoubleN"/>
+        <type detected="DOUBLE" target="${nullable}|0:double|1:CDoubleN"/>
+        <type detected="FLOAT" target="${nullable}|0:double|1:CDoubleN"/>
+        <type detected="NUMERIC" target="${nullable}|0:double|1:CDoubleN"/>
+        <type detected="DECIMAL" target="${nullable}|0:double|1:CDoubleN"/>
+        <type detected="TEXT" target="${nullable}|0:QString|1:CTextN"/>
+        <type detected="VARCHAR" target="${nullable}|0:QString|1:CTextN"/>
+        <type detected="CHAR" target="${nullable}|0:QString|1:CTextN"/>
+        <type detected="CHARACTER" target="${nullable}|0:QString|1:CTextN"/>
+        <type detected="NVARCHAR" target="${nullable}|0:QString|1:CTextN"/>
+        <type detected="NCHAR" target="${nullable}|0:QString|1:CTextN"/>
+        <type detected="CLOB" target="${nullable}|0:QString|1:CTextN"/>
+        <type detected="BLOB" target="${nullable}|0:QByteArray|1:CBlobN"/>
+        <type detected="DOUBLE PRECISION" target="${nullable}|0:double|1:CDoubleN"/>
+        <type detected="MONEY" target="${nullable}|0:double|1:CDoubleN"/>
+        <type detected="NTEXT" target="${nullable}|0:QString|1:CTextN"/>
+        <type detected="BINARY" target="${nullable}|0:QByteArray|1:CBlobN"/>
+        <type detected="VARBINARY" target="${nullable}|0:QByteArray|1:CBlobN"/>
+        <type detected="IMAGE" target="${nullable}|0:QByteArray|1:CBlobN"/>
+        <type detected="BIT" target="${nullable}|0:qint64|1:CInt64N"/>
 
-        <type detected="BOOLEAN" target="CInteger${N}"/>
-        <type detected="DATE" target="CText${N}"/>
-        <type detected="DATETIME" target="CText${N}"/>
-        <type detected="TIMESTAMP" target="CText${N}"/>
+        <type detected="BOOLEAN" target="${nullable}|0:qint64|1:CInt64N"/>
+        <type detected="DATE" target="${nullable}|0:QString|1:CTextN"/>
+        <type detected="DATETIME" target="${nullable}|0:QString|1:CTextN"/>
+        <type detected="TIMESTAMP" target="${nullable}|0:QString|1:CTextN"/>
         <type detected="unknown" target="CVariant"/>
 
         <!-- The Java names: the explicit types of <field type="..."/> in sdm.xml (SQLite says
              nothing about the columns of a query before it runs) and the keys of the IDE plug-in. -->
 
-        <type detected="java.lang.Integer" target="CInteger${N}"/>
-        <type detected="java.lang.Long" target="CInteger${N}"/>
-        <type detected="java.lang.Double" target="CDouble${N}"/>
-        <type detected="java.lang.String" target="CText${N}"/>
-        <type detected="byte[]" target="CBlob${N}"/>
-        <type detected="java.lang.Object" target="CVariant"/>
 
     </type-map>
 
     <macros>
 
-        <!-- ${N}: "N" for a nullable column of a table (CTextN), nothing for NOT NULL and PK (CText);
-             SQLite reports "integer primary key" as nullable -->
-        <macro name="${N}">
+        <!-- ${nullable}: picks 1 of "|0:...|1:..." for a nullable column of a table (CTextN), 0 for
+             NOT NULL and PK (QString); SQLite reports "integer primary key" as nullable -->
+        <macro name="${nullable}">
             <vm-xml>
                 <if var="$fi.Nullable &amp;&amp; !$fi.PK">
-                    <print var="N"/>
+                    <print var="${1}"/>
+                    <else>
+                        <print var="${0}"/>
+                    </else>
                 </if>
             </vm-xml>
         </macro>

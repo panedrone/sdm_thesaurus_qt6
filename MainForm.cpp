@@ -36,6 +36,7 @@ MainForm::MainForm() {
     //     * */
     //    widget.splitter->setPalette(p);
     QObject::connect(widget.pushButton_1, SIGNAL(clicked()), this, SLOT(clickedSlot_1()));
+    QObject::connect(widget.lineEdit, SIGNAL(returnPressed()), this, SLOT(clickedSlot_1()));
     QObject::connect(widget.pushButton_2, SIGNAL(clicked()), this, SLOT(clickedSlot_2()));
     QObject::connect(widget.pushButton_3, SIGNAL(clicked()), this, SLOT(clickedSlot_3()));
     QObject::connect(widget.listWidget, SIGNAL(itemDoubleClicked(QListWidgetItem*)), this, SLOT(itemDoubleClicked(QListWidgetItem*)));
@@ -88,10 +89,10 @@ void MainForm::itemDoubleClicked(QListWidgetItem *item) {
 
         void read(RelatedWord &w) {
             tableWidget->insertRow(i);
-            auto table_item = new QTableWidgetItem(w.RGW_WORD.Value);
+            auto table_item = new QTableWidgetItem(w.RGW_WORD);
             tableWidget->setItem(i, 0, table_item);
             table_item->setFlags(table_item->flags() ^ Qt::ItemIsEditable);
-            auto notes = QString("%1 %2").arg(w.RG_PART_OF_SPEECH.Value, w.RGW_NOTE.Value);
+            auto notes = QString("%1 %2").arg(w.RG_PART_OF_SPEECH, w.RGW_NOTE.Value);
             tableWidget->setItem(i, 1, new QTableWidgetItem(notes));
             i++;
         }
@@ -99,8 +100,7 @@ void MainForm::itemDoubleClicked(QListWidgetItem *item) {
     reader.tableWidget = widget.tableWidget;
     QVariant v = item->data(Qt::UserRole);
     qint64 id = v.value<qint64>();
-    CInteger ID;
-    ID.Value = id;
+    qint64 ID = id;
     int res = dao.getRelatedWords(ID, reader);
     if (res < 0) {
         QMessageBox::information(this, "Error", ds.getLastErrors());
@@ -129,17 +129,16 @@ void MainForm::search_by_key(const QString &key_text) {
         return;
     }
     ThesaurusDao dao(ds);
-    CText key;
-    key.Value = key_text;
-    key.Value.append("%");
+    QString key = key_text;
+    key.append("%");
 
     struct : CListReader<Word> {
         QListWidget *listWidget;
 
         void read(Word &w) {
-            QListWidgetItem *item = new QListWidgetItem(w.W_WORD.Value);
+            QListWidgetItem *item = new QListWidgetItem(w.W_WORD);
             QVariant v;
-            v.setValue(w.W_ID.Value);
+            v.setValue(w.W_ID);
             item->setData(Qt::UserRole, v);
             listWidget->addItem(item);
         }
@@ -170,7 +169,11 @@ void MainForm::cellDoubleClicked(int row, int /*column*/) {
     } else {
         QTextStream in(&file);
         link = in.readLine();
-        QString key_text = widget.tableWidget->item(row, 1)->text();
+        // the word is in column 0; the first row holds the head word in column 1 instead
+        QString key_text = widget.tableWidget->item(row, 0)->text();
+        if (key_text.isEmpty()) {
+            key_text = widget.tableWidget->item(row, 1)->text();
+        }
         key_text.replace(" ", "+");
         link.append(key_text);
         QDesktopServices::openUrl(QUrl(link));

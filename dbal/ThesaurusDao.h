@@ -21,9 +21,9 @@ public:
     /* 
        Returns the number of fetched rows or -1 on error.
      */
-    int getTotalWordsCount(CInteger &res) {
+    int getTotalWordsCount(qint64 &res) {
         DL_STR sql = DL_T("select count(*) from WORDS");
-        CValue *res_values[] = {&res};
+        CRef res_values[] = {res};
         DL_STR col_names[] = {DL_T("count(*)")};
         return m_ds.queryRow(sql, 0, 0, 1, res_values, col_names);
     }
@@ -31,7 +31,7 @@ public:
     /* 
        Returns the number of fetched rows or -1 on error.
      */
-    int getWordsByKey(CText &key, CListReader<Word> &reader) {
+    int getWordsByKey(const QString &key, CListReader<Word> &reader) {
         DL_STR sql = DL_T("select * from WORDS \n\
 where UPPER(w_word) like UPPER(?) \n\
 order by w_word");
@@ -41,8 +41,8 @@ order by w_word");
             void processRow() { pReader->read(buff); }
         } rp;
         rp.pReader = &reader;
-        CValue *params[] = {&key};
-        CValue *res_values[] = {&rp.buff.W_ID, &rp.buff.W_WORD};
+        CRef params[] = {key};
+        CRef res_values[] = {rp.buff.W_ID, rp.buff.W_WORD};
         DL_STR col_names[] = {DL_T("W_ID"), DL_T("W_WORD")};
         return m_ds.queryRowList(sql, 1, params, 2, res_values, col_names, &rp);
     }
@@ -50,7 +50,7 @@ order by w_word");
     /* 
        Returns the number of fetched rows or -1 on error.
      */
-    int getRelatedWords(CInteger &w_id, CListReader<RelatedWord> &reader) {
+    int getRelatedWords(const qint64 &w_id, CListReader<RelatedWord> &reader) {
         DL_STR sql = DL_T("select  \n\
 rg_part_of_speech, \n\
 rg_order, \n\
@@ -63,8 +63,8 @@ order by rg_id, rg.rg_order, rgw.rgw_order");
             void processRow() { pReader->read(buff); }
         } rp;
         rp.pReader = &reader;
-        CValue *params[] = {&w_id};
-        CValue *res_values[] = {&rp.buff.RG_PART_OF_SPEECH, &rp.buff.RG_ORDER, &rp.buff.RGW_ID, &rp.buff.RG_ID, &rp.buff.RGW_WORD, &rp.buff.RGW_NOTE, &rp.buff.RGW_ORDER};
+        CRef params[] = {w_id};
+        CRef res_values[] = {rp.buff.RG_PART_OF_SPEECH, rp.buff.RG_ORDER, rp.buff.RGW_ID, rp.buff.RG_ID, rp.buff.RGW_WORD, rp.buff.RGW_NOTE, rp.buff.RGW_ORDER};
         DL_STR col_names[] = {DL_T("RG_PART_OF_SPEECH"), DL_T("RG_ORDER"), DL_T("RGW_ID"), DL_T("RG_ID"), DL_T("RGW_WORD"), DL_T("RGW_NOTE"), DL_T("RGW_ORDER")};
         return m_ds.queryRowList(sql, 1, params, 7, res_values, col_names, &rp);
     }
